@@ -34,8 +34,8 @@ window.renderVariantB = function renderVariantB(root) {
             I'm <strong>Macallan Savett</strong>, Engineering Manager at Skilljar. I lead the team I grew up on — shipping modular Python / Django / React systems with AI woven into the parts that matter, and protecting the parts that don't feel like code.
           </p>
           <div class="vb-hero-actions">
-            <a href="#projects" class="btn btn-primary">Browse work</a>
-            <a href="#contact" class="btn btn-ghost">Say hi</a>
+            <a href="#projects" class="btn btn-primary" data-analytics-action="browse_work">Browse work</a>
+            <a href="#contact" class="btn btn-ghost" data-analytics-action="say_hi">Say hi</a>
           </div>
         </div>
       </div>
@@ -151,7 +151,7 @@ window.renderVariantB = function renderVariantB(root) {
                 <div class="vb-proj-body-inner">
                   <p>${p.body}</p>
                   <div class="vb-tags">${p.stack.map(t => `<span>${t}</span>`).join('')}</div>
-                  <a href="${p.link}" target="_blank" rel="noopener" class="btn btn-ghost">GitHub ↗</a>
+                  <a href="${p.link}" target="_blank" rel="noopener" class="btn btn-ghost" data-analytics-action="project_github">GitHub ↗</a>
                 </div>
               </div>
             </article>
@@ -186,9 +186,9 @@ window.renderVariantB = function renderVariantB(root) {
           <h2 class="vb-h2">Let's make something.</h2>
           <p class="vb-p" style="max-width:52ch">Open to senior / staff roles and collaborations. I reply within a day.</p>
           <div class="vb-hero-actions" style="margin-top:18px">
-            <a class="btn btn-primary" href="mailto:${d.profile.email}">Email</a>
-            <a class="btn btn-ghost" href="${d.profile.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
-            <a class="btn btn-ghost" href="${d.profile.github}" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn-primary" data-analytics-action="email" href="mailto:${d.profile.email}">Email</a>
+            <a class="btn btn-ghost" data-analytics-action="linkedin" href="${d.profile.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-ghost" data-analytics-action="github" href="${d.profile.github}" target="_blank" rel="noopener">GitHub</a>
             <a class="btn btn-ghost" href="${d.profile.resume}" target="_blank" rel="noopener">Résumé</a>
           </div>
         </div>
@@ -222,8 +222,15 @@ window.renderVariantB = function renderVariantB(root) {
       const open = card.classList.toggle('open');
       btn.setAttribute('aria-expanded', open);
       btn.querySelector('.vb-proj-toggle').textContent = open ? '–' : '+';
+      if (open) window.portfolioAnalytics?.projectExpanded(card.dataset.pid);
     });
   });
 
+  // Record only allowlisted semantic actions, never link destinations.
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-analytics-action]')?.dataset.analyticsAction;
+    if (action) window.portfolioAnalytics?.action(action);
+  });
+  window.portfolioAnalytics?.observeSections(root);
   Utils.reveal();
 };
